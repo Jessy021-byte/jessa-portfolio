@@ -1,7 +1,7 @@
 // src/App.tsx
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import type { FormEvent, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import profilePhoto from './assets/profile.jpg';
 import './App.css';
 
@@ -102,12 +102,71 @@ const CERT_ASSET_MODULES = import.meta.glob<string>(
   { eager: true, import: 'default' }
 );
 
+const CERTIFICATE_COVER_ASSET_MODULES = import.meta.glob<string>(
+  './assets/certificate-cover.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}',
+  { eager: true, import: 'default' }
+);
+
+const TOUR_COVER_ASSET_MODULES = import.meta.glob<string>(
+  './assets/cebu-tour-cover.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}',
+  { eager: true, import: 'default' }
+);
+
+const TOUR_COVER_IMAGE =
+  Object.entries(TOUR_COVER_ASSET_MODULES)[0]?.[1] ?? null;
+
+const MOMENT_ASSET_MODULES = import.meta.glob<string>(
+  './assets/cebu-moment-*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}',
+  { eager: true, import: 'default' }
+);
+
+const MOMENT_COVER_ASSET_MODULES = import.meta.glob<string>(
+  './assets/cebu-moment-cover.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}',
+  { eager: true, import: 'default' }
+);
+
+const MOMENT_COVER_IMAGE =
+  Object.entries(MOMENT_COVER_ASSET_MODULES)[0]?.[1] ?? null;
+
+const CAPTURED_MOMENTS: string[] = Object.entries(MOMENT_ASSET_MODULES)
+  .filter(([path]) => !path.toLowerCase().includes('/cebu-moment-cover.'))
+  .sort(([a], [b]) =>
+    a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
+  )
+  .map(([, url]) => url);
+
+const SOLO_ASSET_MODULES = import.meta.glob<string>(
+  './assets/solo-*.{jpg,jpeg,png,webp,JPG,JPEG,PNG,WEBP}',
+  { eager: true, import: 'default' }
+);
+
+const SOLO_PHOTOS: string[] = Object.entries(SOLO_ASSET_MODULES)
+  .sort(([a], [b]) =>
+    a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
+  )
+  .map(([, url]) => url);
+
+const SOLO_LOCATIONS = [
+  { name: 'Anjo World 1', location: 'Belmont One, Calajoan, Minglanilla, Cebu 6046' },
+  { name: 'Anjo World 2', location: 'Belmont One, Calajoan, Minglanilla, Cebu 6046' },
+  { name: 'Anjo World 3', location: 'Belmont One, Calajoan, Minglanilla, Cebu 6046' },
+  { name: 'Bai Hotel Cebu', location: 'Ouano Avenue corner M. L. Quezon Avenue, North Reclamation Area, Mandaue City, Cebu' },
+  { name: 'Buffet 101 Cebu', location: 'I1 Building, Cebu I.T. Park, Lahug, Cebu City, Cebu' },
+  { name: "Magellan's Cross", location: 'Magallanes Street, Barangay Santo Niño, Cebu City, Cebu 6000' },
+  { name: 'Cebu Airport', location: 'Mactan-Cebu International Airport, Lapu-Lapu Airport Road, Lapu-Lapu City, Cebu 6015' },
+];
+
 const CERTIFICATE_IMAGE: string | null = (() => {
   const entries = Object.entries(CERT_ASSET_MODULES).sort(([a], [b]) =>
     a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' })
   );
   return entries[0]?.[1] ?? null;
 })();
+
+const CERTIFICATE_COVER_IMAGE =
+  Object.entries(CERTIFICATE_COVER_ASSET_MODULES)[0]?.[1] ??
+  CERTIFICATE_IMAGE ??
+  null;
 
 const BUNDLED_COMPANY_PHOTOS: Record<string, string[]> = (() => {
   const grouped: Record<string, Array<{ fileName: string; url: string }>> = {};
@@ -279,7 +338,6 @@ const SKILLS: Skill[] = [
 
 const SKILL_CATEGORIES: SkillCategory[] = ['Frontend', 'Backend', 'Tools'];
 
-const EMAIL_ADDRESS = 'jessaleepalmero275@gmail.com';
 const THEME_STORAGE_KEY = 'jessa_portfolio_theme';
 const TOUR_PHOTOS_STORAGE_KEY = 'jessa_cebu_tour_photos';
 
@@ -328,6 +386,9 @@ function LoadingScreen({ onComplete }: { onComplete: () => void }) {
     };
   }, [onComplete]);
 
+  const revealLetter = (start: number) =>
+    Math.max(0, Math.min(1, (loadProgress - start) / 16));
+
   return (
     <div
       className={`bp-loader ${loaderExiting ? 'is-exiting' : ''}`}
@@ -337,59 +398,53 @@ function LoadingScreen({ onComplete }: { onComplete: () => void }) {
       <div className="bp-loader-glow" aria-hidden="true" />
       <div className="bp-loader-inner">
         <svg
-          className="bp-loader-logo"
-          viewBox="0 0 220 220"
+          className="bp-loader-signature"
+          viewBox="0 0 360 180"
           role="img"
-          aria-label="J monogram loading animation"
+          aria-label="Jessa written in cursive"
         >
-          <circle className="bp-logo-orbit bp-logo-orbit-outer" cx="110" cy="110" r="86" />
-          <circle className="bp-logo-orbit bp-logo-orbit-inner" cx="110" cy="110" r="66" />
-          <defs>
-            <linearGradient id="bpJGradient" x1="42" y1="42" x2="158" y2="194" gradientUnits="userSpaceOnUse">
-              <stop offset="0" stopColor="var(--bp-pink-light)" />
-              <stop offset="0.52" stopColor="var(--bp-pink)" />
-              <stop offset="1" stopColor="#a81752" />
-            </linearGradient>
-          </defs>
-          <g
-            className="bp-logo-draw"
-            style={{
-              opacity: loadProgress < 38 ? 0 : (loadProgress - 38) / 62,
-              transform: `scale(${0.9 + Math.min(loadProgress, 100) * 0.001})`,
-              transformOrigin: '110px 110px',
-            }}
-          >
-            <path
-              className="bp-logo-fill"
-              d="M42 42H158V54H137C121 54 114 64 114 79V137C114 166 101 188 72 198C54 204 37 193 31 178C28 171 30 163 36 158C42 152 51 151 59 156C67 161 67 173 60 180C54 186 47 185 43 179C48 191 61 195 74 187C91 177 98 158 98 137V79C98 64 90 54 76 54H42V42Z"
-            />
-            <path
-              className="bp-logo-profile"
-              d="M98 66C122 76 137 91 135 112C134 127 128 140 117 149C124 132 126 112 119 94C115 82 108 73 98 66ZM123 112C144 119 156 130 158 143C148 141 141 145 136 151C142 155 149 157 157 156C150 166 140 172 129 177C120 181 111 180 103 176C112 168 119 157 123 146C127 135 126 123 123 112Z"
-            />
-            <path
-              className="bp-logo-profile"
-              d="M103 168C120 177 137 183 153 196C137 191 121 184 103 168ZM118 105C126 108 131 114 132 122C124 119 119 113 118 105ZM132 146C141 143 147 138 151 131C152 142 146 150 137 153C132 155 128 153 132 146Z"
-            />
-          </g>
-          <g className="bp-logo-stroke">
-            <path
-              pathLength="100"
-              d="M42 42H158M137 54C121 54 114 64 114 79V137C114 166 101 188 72 198C54 204 37 193 31 178C28 171 30 163 36 158C42 152 51 151 59 156C67 161 67 173 60 180"
-              style={{ strokeDashoffset: 100 - loadProgress }}
-            />
-            <path
-              pathLength="100"
-              d="M98 66C122 76 137 91 135 112C134 127 128 140 117 149M123 112C144 119 156 130 158 143C148 141 141 145 136 151"
-              style={{
-                strokeDashoffset:
-                  loadProgress < 45
-                    ? 100
-                    : 100 - Math.round(((loadProgress - 45) / 55) * 100),
-              }}
-            />
-          </g>
+          {[
+            { letter: 'J', x: 64, start: 8, width: 70 },
+            { letter: 'e', x: 120, start: 24, width: 58 },
+            { letter: 's', x: 171, start: 40, width: 52 },
+            { letter: 's', x: 222, start: 56, width: 52 },
+            { letter: 'a', x: 280, start: 72, width: 62 },
+          ].map(({ letter, x, start, width }) => {
+            const revealed = revealLetter(start);
+
+            return (
+              <g key={`${letter}-${x}`}>
+                <text
+                  className="bp-signature-fill"
+                  x={x}
+                  y="112"
+                  textAnchor="middle"
+                  textLength={width}
+                  lengthAdjust="spacingAndGlyphs"
+                  style={{ opacity: revealed }}
+                >
+                  {letter}
+                </text>
+                <text
+                  className="bp-signature-stroke"
+                  x={x}
+                  y="112"
+                  textAnchor="middle"
+                  textLength={width}
+                  lengthAdjust="spacingAndGlyphs"
+                  style={{
+                    strokeDasharray: width,
+                    strokeDashoffset: width * (1 - revealed),
+                  }}
+                >
+                  {letter}
+                </text>
+              </g>
+            );
+          })}
         </svg>
+
+        <p className="bp-loader-caption">Welcome to my portfolio</p>
 
         <div className="bp-loader-progress">
           <div className="bp-loader-counter">
@@ -434,7 +489,10 @@ export function App() {
 
   const [tourOpen, setTourOpen] = useState(false);
   const [certOpen, setCertOpen] = useState(false);
+  const [momentsOpen, setMomentsOpen] = useState(false);
   const [certExpanded, setCertExpanded] = useState(false);
+  const [soloSlideIndex, setSoloSlideIndex] = useState(0);
+  const [soloExpanded, setSoloExpanded] = useState(false);
   const [selectedCompanyId, setSelectedCompanyId] = useState<string | null>(null);
   const [expandedPhotoIndex, setExpandedPhotoIndex] = useState<number | null>(null);
 
@@ -461,11 +519,7 @@ export function App() {
   const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
   const appRef = useRef<HTMLDivElement | null>(null);
 
-  const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [message, setMessage] = useState('');
-  const [sending, setSending] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -498,16 +552,6 @@ export function App() {
 
   const toggleTheme = () => {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
-  };
-
-  const showToast = (text: string) => {
-    setToast(text);
-    if (toastTimerRef.current !== null) {
-      window.clearTimeout(toastTimerRef.current);
-    }
-    toastTimerRef.current = window.setTimeout(() => {
-      setToast(null);
-    }, 3000);
   };
 
   useEffect(() => {
@@ -638,51 +682,6 @@ export function App() {
     };
   }, []);
 
-  const handleCopyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(EMAIL_ADDRESS);
-      showToast('Address copied to clipboard.');
-    } catch {
-      showToast(EMAIL_ADDRESS);
-    }
-  };
-
-  const handleFormSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!name.trim() || !email.trim() || !message.trim()) {
-      showToast('Complete every field before sending.');
-      return;
-    }
-
-    setSending(true);
-    try {
-      const res = await fetch('/api/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          name: name.trim(),
-          email: email.trim(),
-          message: message.trim(),
-        }),
-      });
-
-      const data = (await res.json().catch(() => ({}))) as { error?: string };
-      if (!res.ok) {
-        showToast(data.error || 'Email service is not configured. Try again later.');
-        return;
-      }
-
-      showToast(`Sent to Gmail! Thanks, ${name.trim()}.`);
-      setName('');
-      setEmail('');
-      setMessage('');
-    } catch {
-      showToast('Network error while sending message.');
-    } finally {
-      setSending(false);
-    }
-  };
-
   const selectedCompany =
     CEBU_COMPANIES.find((company) => company.id === selectedCompanyId) ?? null;
 
@@ -725,6 +724,29 @@ export function App() {
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [certExpanded]);
+
+  useEffect(() => {
+    if (SOLO_PHOTOS.length < 2 || soloExpanded) return;
+    const timer = window.setInterval(() => {
+      setSoloSlideIndex((prev) => (prev + 1) % SOLO_PHOTOS.length);
+    }, 4500);
+    return () => window.clearInterval(timer);
+  }, [soloExpanded]);
+
+  useEffect(() => {
+    if (!soloExpanded) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setSoloExpanded(false);
+      if (e.key === 'ArrowRight') {
+        setSoloSlideIndex((prev) => (prev + 1) % SOLO_PHOTOS.length);
+      }
+      if (e.key === 'ArrowLeft') {
+        setSoloSlideIndex((prev) => (prev - 1 + SOLO_PHOTOS.length) % SOLO_PHOTOS.length);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [soloExpanded]);
 
   const handleNavClick = (id: string) => {
     setActiveSection(id);
@@ -1027,6 +1049,65 @@ export function App() {
             </div>
           </div>
 
+          {SOLO_PHOTOS.length > 0 ? (
+            <div
+              className="bp-solo-slideshow"
+              onClick={() => setSoloExpanded(true)}
+              onKeyDown={(event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                  setSoloExpanded(true);
+                }
+              }}
+              role="button"
+              tabIndex={0}
+              aria-label="Expand solo photos slideshow"
+            >
+              {SOLO_PHOTOS.map((src, index) => (
+                <img
+                  key={src}
+                  src={src}
+                  alt={`Jessa solo shot ${index + 1}`}
+                  className={`bp-solo-slide bp-solo-slide-${index + 1} ${
+                    index === soloSlideIndex ? 'is-active' : ''
+                  }`}
+                  loading={index === 0 ? 'eager' : 'lazy'}
+                />
+              ))}
+              <div className="bp-solo-scrim" aria-hidden="true" />
+              {SOLO_LOCATIONS[soloSlideIndex] && (
+                <div className="bp-solo-caption" aria-live="polite">
+                  <strong>{SOLO_LOCATIONS[soloSlideIndex].name}</strong>
+                  <span>{SOLO_LOCATIONS[soloSlideIndex].location}</span>
+                </div>
+              )}
+              <div className="bp-solo-pagination" aria-label="Choose solo photo">
+                {SOLO_PHOTOS.map((_, index) => (
+                  <button
+                    type="button"
+                    key={index}
+                    className={`bp-solo-dot ${
+                      index === soloSlideIndex ? 'is-active' : ''
+                    }`}
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      setSoloSlideIndex(index);
+                    }}
+                    aria-label={`Show solo photo ${index + 1}`}
+                    aria-current={index === soloSlideIndex ? 'true' : undefined}
+                  />
+                ))}
+              </div>
+              <span className="bp-photo-expand-hint" aria-hidden="true">
+                click to expand
+              </span>
+            </div>
+          ) : (
+            <div className="bp-solo-empty">
+              Add <code>solo-1.jpg</code>, <code>solo-2.jpg</code>, and more in{' '}
+              <code>src/assets/</code>
+            </div>
+          )}
+
           <div className="bp-exp-list">
             {EXPERIENCES.map((item) => (
               <article className="bp-card bp-exp-card" key={item.id}>
@@ -1047,14 +1128,23 @@ export function App() {
                 <div className="bp-folder-row">
                   <button
                     type="button"
-                    className={`bp-tour-box-btn ${tourOpen ? 'is-open' : ''}`}
+                    className={`bp-tour-box-btn bp-tour-folder-btn ${tourOpen ? 'is-open' : ''}`}
                     onClick={() => {
                       setTourOpen((prev) => !prev);
                       setCertOpen(false);
+                      setMomentsOpen(false);
                     }}
                     aria-expanded={tourOpen}
                   >
-                    <div>
+                    {TOUR_COVER_IMAGE && (
+                      <img
+                        src={TOUR_COVER_IMAGE}
+                        alt="Cebu Educ tour cover"
+                        className="bp-tour-folder-cover"
+                      />
+                    )}
+                    <div className="bp-tour-folder-scrim" aria-hidden="true" />
+                    <div className="bp-tour-folder-body">
                       <span className="bp-tour-box-title">Cebu Educ tour</span>
                       <span className="bp-tour-box-meta">
                         {CEBU_COMPANIES.length} companies visited
@@ -1065,20 +1155,58 @@ export function App() {
 
                   <button
                     type="button"
-                    className={`bp-tour-box-btn ${certOpen ? 'is-open' : ''}`}
+                    className={`bp-tour-box-btn bp-cert-folder-btn ${certOpen ? 'is-open' : ''}`}
                     onClick={() => {
                       setCertOpen((prev) => !prev);
                       setTourOpen(false);
+                      setMomentsOpen(false);
                     }}
                     aria-expanded={certOpen}
                   >
-                    <div>
+                    {CERTIFICATE_COVER_IMAGE && (
+                      <img
+                        src={CERTIFICATE_COVER_IMAGE}
+                        alt="Certificate cover"
+                        className="bp-cert-folder-cover"
+                      />
+                    )}
+                    <div className="bp-cert-folder-scrim" aria-hidden="true" />
+                    <div className="bp-cert-folder-body">
                       <span className="bp-tour-box-title">Certifications</span>
                       <span className="bp-tour-box-meta">
                         {CERTIFICATE_IMAGE ? '1 certificate' : 'Add cert-1.jpg'}
                       </span>
                     </div>
                     <span className="bp-mini-btn">{certOpen ? 'Hide' : 'Open'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    className={`bp-tour-box-btn bp-moment-folder-btn ${momentsOpen ? 'is-open' : ''}`}
+                    onClick={() => {
+                      setMomentsOpen((prev) => !prev);
+                      setTourOpen(false);
+                      setCertOpen(false);
+                    }}
+                    aria-expanded={momentsOpen}
+                  >
+                    {(MOMENT_COVER_IMAGE || CAPTURED_MOMENTS[0]) && (
+                      <img
+                        src={MOMENT_COVER_IMAGE || CAPTURED_MOMENTS[0]}
+                        alt="Cebu captured moments cover"
+                        className="bp-moment-folder-cover"
+                      />
+                    )}
+                    <div className="bp-moment-folder-scrim" aria-hidden="true" />
+                    <div className="bp-moment-folder-body">
+                      <span className="bp-tour-box-title">Captured Moments</span>
+                      <span className="bp-tour-box-meta">
+                        {CAPTURED_MOMENTS.length > 0
+                          ? `${CAPTURED_MOMENTS.length} Cebu photo${CAPTURED_MOMENTS.length > 1 ? 's' : ''}`
+                          : 'Add cebu-moment photos'}
+                      </span>
+                    </div>
+                    <span className="bp-mini-btn">{momentsOpen ? 'Hide' : 'Open'}</span>
                   </button>
                 </div>
 
@@ -1118,6 +1246,33 @@ export function App() {
                         </button>
                       );
                     })}
+                  </div>
+                )}
+
+                {momentsOpen && (
+                  <div className="bp-moments-grid bp-fade-in">
+                    {CAPTURED_MOMENTS.length > 0 ? (
+                      CAPTURED_MOMENTS.map((src, index) => (
+                        <figure className="bp-moment-card" key={src}>
+                          <img
+                            src={src}
+                            alt={`Cebu captured moment ${index + 1}`}
+                            className="bp-moment-img"
+                            loading="lazy"
+                          />
+                          <figcaption>
+                            <span>Moment {String(index + 1).padStart(2, '0')}</span>
+                          </figcaption>
+                        </figure>
+                      ))
+                    ) : (
+                      <p className="bp-modal-empty">
+                        No moments yet. Use <code>cebu-moment-cover.jpg</code> for the
+                        folder cover, and add photos as <code>cebu-moment-1.jpg</code>,
+                        {' '}<code>cebu-moment-2.jpg</code>, and more in{' '}
+                        <code>src/assets/</code>.
+                      </p>
+                    )}
                   </div>
                 )}
 
@@ -1210,115 +1365,54 @@ export function App() {
         </section>
 
         <section className="bp-section bp-reveal" id="contact" data-reveal>
-          <div className="bp-section-head">
-            <div>
-              <p className="bp-eyebrow">Reach Out</p>
-              <h2 className="bp-section-title">Contact</h2>
+          <div className="bp-connect-panel">
+            <h3>Let&apos;s Connect</h3>
+            <p>
+              Have a project in mind or just want to say hi? Feel free to reach out on
+              my socials below!
+            </p>
+
+            <div className="bp-connect-actions">
+              <a
+                className="bp-connect-btn bp-connect-github"
+                href={GITHUB_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z" />
+                </svg>
+                GitHub
+              </a>
+
+              <a
+                className="bp-connect-btn bp-connect-instagram"
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
+                  <circle cx="12" cy="12" r="4" />
+                  <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
+                </svg>
+                Instagram
+              </a>
+
+              <a
+                className="bp-connect-btn bp-connect-facebook"
+                href={FACEBOOK_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M13.5 22v-8.2h2.7l.4-3.2h-3.1V8.6c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.5v3.2h2.8V22h3.2z" />
+                </svg>
+                Facebook
+              </a>
+
+
             </div>
-          </div>
-
-          <div className="bp-contact-grid">
-            <div className="bp-card bp-contact-info">
-              <h3>Open to Notes &amp; Collabs</h3>
-              <p>
-                Send over feedback, tour questions, or team invites. I read every
-                message.
-              </p>
-
-              <div className="bp-email-box">
-                <span className="bp-email-text">{EMAIL_ADDRESS}</span>
-                <button type="button" className="bp-mini-btn" onClick={handleCopyEmail}>
-                  Copy
-                </button>
-              </div>
-
-              <div className="bp-contact-socials">
-                <span className="bp-find-label">Socials</span>
-                <div className="bp-find-links">
-                  <a
-                    className="bp-pill-link"
-                    href={FACEBOOK_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <span className="bp-social-box" aria-hidden="true">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M13.5 22v-8.2h2.7l.4-3.2h-3.1V8.6c0-.9.3-1.6 1.6-1.6h1.7V4.1c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.3H7.5v3.2h2.8V22h3.2z" />
-                      </svg>
-                    </span>
-                    Facebook
-                  </a>
-
-                  <a
-                    className="bp-pill-link"
-                    href={INSTAGRAM_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <span className="bp-social-box" aria-hidden="true">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
-                        <rect x="2" y="2" width="20" height="20" rx="5" ry="5" />
-                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
-                        <line x1="17.5" y1="6.5" x2="17.51" y2="6.5" />
-                      </svg>
-                    </span>
-                    Instagram
-                  </a>
-
-                  <a
-                    className="bp-pill-link"
-                    href={GITHUB_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <span className="bp-social-box" aria-hidden="true">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                        <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2z" />
-                      </svg>
-                    </span>
-                    GitHub
-                  </a>
-                </div>
-              </div>
-            </div>
-
-            <form className="bp-card bp-form" onSubmit={handleFormSubmit}>
-              <div className="bp-field">
-                <label htmlFor="contact-name">Name</label>
-                <input
-                  id="contact-name"
-                  type="text"
-                  placeholder="Your name"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                />
-              </div>
-
-              <div className="bp-field">
-                <label htmlFor="contact-email">Email</label>
-                <input
-                  id="contact-email"
-                  type="email"
-                  placeholder="name@domain.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                />
-              </div>
-
-              <div className="bp-field">
-                <label htmlFor="contact-message">Message</label>
-                <textarea
-                  id="contact-message"
-                  placeholder="Share a quick note..."
-                  value={message}
-                  onChange={(e) => setMessage(e.target.value)}
-                />
-              </div>
-
-              <button type="submit" className="bp-btn bp-btn-primary" disabled={sending}>
-                {sending ? 'Sending...' : 'Send Note'}
-              </button>
-            </form>
           </div>
         </section>
       </main>
@@ -1328,6 +1422,74 @@ export function App() {
           <span>Jessa Lee Palmero</span> • Vite &amp; Vercel • 2026
         </div>
       </footer>
+
+      {soloExpanded &&
+        SOLO_PHOTOS.length > 0 &&
+        createPortal(
+          <div
+            className="bp-lightbox-backdrop bp-fade-in"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Expanded solo photos"
+            onClick={() => setSoloExpanded(false)}
+          >
+            <div className="bp-lightbox bp-modal-pop" onClick={(e) => e.stopPropagation()}>
+              <div className="bp-lightbox-top">
+                <span className="bp-lightbox-counter">
+                  Solo &amp; Shots · {soloSlideIndex + 1} / {SOLO_PHOTOS.length}
+                </span>
+                {SOLO_LOCATIONS[soloSlideIndex] && (
+                  <span className="bp-solo-lightbox-location">
+                    {SOLO_LOCATIONS[soloSlideIndex].name}
+                    {' — '}
+                    {SOLO_LOCATIONS[soloSlideIndex].location}
+                  </span>
+                )}
+                <button
+                  type="button"
+                  className="bp-mini-btn"
+                  onClick={() => setSoloExpanded(false)}
+                >
+                  Close
+                </button>
+              </div>
+              <div className="bp-lightbox-stage">
+                {SOLO_PHOTOS.length > 1 && (
+                  <button
+                    type="button"
+                    className="bp-lightbox-nav"
+                    onClick={() =>
+                      setSoloSlideIndex((prev) =>
+                        (prev - 1 + SOLO_PHOTOS.length) % SOLO_PHOTOS.length
+                      )
+                    }
+                    aria-label="Previous solo photo"
+                  >
+                    ‹
+                  </button>
+                )}
+                <img
+                  src={SOLO_PHOTOS[soloSlideIndex]}
+                  alt={`Jessa solo shot ${soloSlideIndex + 1}`}
+                  className={`bp-lightbox-img bp-solo-lightbox-${soloSlideIndex + 1}`}
+                />
+                {SOLO_PHOTOS.length > 1 && (
+                  <button
+                    type="button"
+                    className="bp-lightbox-nav"
+                    onClick={() =>
+                      setSoloSlideIndex((prev) => (prev + 1) % SOLO_PHOTOS.length)
+                    }
+                    aria-label="Next solo photo"
+                  >
+                    ›
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>,
+          document.body
+        )}
 
       {certExpanded &&
         CERTIFICATE_IMAGE &&

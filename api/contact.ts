@@ -32,6 +32,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
   const gmailUser = process.env.GMAIL_USER;
   const gmailAppPassword = process.env.GMAIL_APP_PASSWORD;
+  const contactEmail = process.env.CONTACT_EMAIL || EMAIL_ADDRESS;
 
   if (!gmailUser || !gmailAppPassword) {
     return res.status(503).json({
@@ -50,18 +51,18 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     return res.status(400).json({ error: 'Enter a valid email address.' });
   }
 
-  const transporter = nodemailer.createTransport({
-    service: 'gmail',
-    auth: {
-      user: gmailUser,
-      pass: gmailAppPassword,
-    },
-  });
-
   try {
+    const transporter = nodemailer.createTransport({
+      service: 'gmail',
+      auth: {
+        user: gmailUser,
+        pass: gmailAppPassword,
+      },
+    });
+
     await transporter.sendMail({
-      from: `"${safeName}" <${gmailUser}>`,
-      to: EMAIL_ADDRESS,
+      from: `"Jessa Portfolio" <${gmailUser}>`,
+      to: contactEmail,
       replyTo: safeEmail,
       subject: `Portfolio contact from ${safeName}`,
       text: `Name: ${safeName}\nEmail: ${safeEmail}\n\n${safeMessage}`,

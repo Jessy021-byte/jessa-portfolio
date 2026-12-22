@@ -1,4 +1,6 @@
 /* src/App.css */
+@import url('https://fonts.googleapis.com/css2?family=Allura&display=swap');
+
 :root {
   --bp-bg: #07070a;
   --bp-nav-bg: rgba(10, 7, 12, 0.95);
@@ -172,62 +174,51 @@ body.bp-loading {
   position: relative;
   z-index: 1;
   display: flex;
-  width: min(250px, calc(100vw - 3rem));
+  width: min(330px, calc(100vw - 3rem));
   flex-direction: column;
   align-items: center;
   gap: 1.25rem;
   animation: loaderEnter 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.bp-loader-logo {
-  width: clamp(150px, 38vw, 220px);
-  height: clamp(150px, 38vw, 220px);
+.bp-loader-signature {
+  width: min(330px, 82vw);
+  height: auto;
   overflow: visible;
   filter: drop-shadow(0 12px 22px rgba(255, 46, 151, 0.08));
-  will-change: transform;
 }
 
-.bp-logo-draw {
-  transition: opacity 0.08s linear, transform 0.08s linear;
+.bp-signature-fill,
+.bp-signature-stroke {
+  font-family: "Allura", "Brush Script MT", "Segoe Script", cursive;
+  font-size: 112px;
+  font-style: normal;
+  letter-spacing: 2px;
 }
 
-.bp-logo-fill {
-  fill: url(#bpJGradient);
-  filter: drop-shadow(0 0 14px var(--bp-border-strong));
-}
-
-.bp-logo-profile {
+.bp-signature-fill {
   fill: var(--bp-pink-light);
-  opacity: 0.96;
+  transition: opacity 0.12s linear;
 }
 
-.bp-logo-orbit {
-  fill: none;
-  stroke: var(--bp-border-strong);
-  stroke-width: 1;
-  stroke-dasharray: 5 9;
-  transform-origin: 110px 110px;
-  opacity: 0.62;
-}
-
-.bp-logo-orbit-outer {
-  animation: loaderOrbit 8s linear infinite;
-}
-
-.bp-logo-orbit-inner {
-  stroke: var(--bp-pink);
-  opacity: 0.24;
-  animation: loaderOrbit 5s linear infinite reverse;
-}
-
-.bp-logo-stroke path {
-  fill: none;
-  stroke-dasharray: 100;
+.bp-signature-stroke {
+  fill: transparent;
+  stroke: var(--bp-pink-light);
+  stroke-width: 1.8px;
+  stroke-dasharray: 70;
   stroke-linecap: round;
   stroke-linejoin: round;
-  stroke: var(--bp-pink-light);
-  stroke-width: 2;
   transition: stroke-dashoffset 0.08s linear;
+}
+
+.bp-loader-caption {
+  margin: -0.65rem 0 0;
+  color: var(--bp-muted);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  text-align: center;
 }
 
 .bp-loader-progress {
@@ -1127,11 +1118,212 @@ body.bp-loading {
   line-height: 1.65;
 }
 
+.bp-solo-slideshow {
+  position: relative;
+  width: 100%;
+  height: clamp(280px, 34vw, 440px);
+  margin: 0 0 1.15rem;
+  overflow: hidden;
+  border: 1px solid var(--bp-border-strong);
+  border-radius: 22px;
+  background: var(--bp-surface);
+  color: var(--bp-text);
+  cursor: zoom-in;
+}
+
+.bp-solo-slideshow:hover .bp-solo-slide.is-active {
+  transform: scale(1.065);
+}
+
+.bp-solo-slide {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 80%;
+  opacity: 0;
+  transform: scale(1.04);
+  transition: opacity 1.25s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 5.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bp-solo-slide.is-active {
+  opacity: 1;
+  transform: scale(1);
+}
+
+/* Adjust each solo photo independently. */
+.bp-solo-slide-1,
+.bp-solo-lightbox-1 {
+  object-position: center 70%;
+}
+
+.bp-solo-slide-2,
+.bp-solo-lightbox-2 {
+  object-position: center 80%;
+}
+
+.bp-solo-slide-3,
+.bp-solo-lightbox-3 {
+  object-position: center 70%;
+}
+
+.bp-solo-slide-4,
+.bp-solo-lightbox-4 {
+  object-position: center 30%;
+}
+
+.bp-solo-slide-5,
+.bp-solo-lightbox-5 {
+  object-position: center 50%;
+}
+
+.bp-solo-slide-6,
+.bp-solo-lightbox-6 {
+  object-position: center 50%;
+}
+
+.bp-solo-slide-7,
+.bp-solo-lightbox-7 {
+  object-position: center 45%;
+}
+
+.bp-solo-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(7, 7, 10, 0.04),
+    rgba(7, 7, 10, 0.12) 55%,
+    rgba(7, 7, 10, 0.78)
+  );
+}
+
+.bp-solo-pagination {
+  position: absolute;
+  left: 50%;
+  bottom: 1rem;
+  z-index: 4;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+  transform: translateX(-50%);
+  padding: 6px 9px;
+  border: 1px solid rgba(255, 46, 151, 0.35);
+  border-radius: 999px;
+  background: rgba(7, 7, 10, 0.72);
+  backdrop-filter: blur(8px);
+}
+
+.bp-solo-dot {
+  width: 7px;
+  height: 7px;
+  min-width: 7px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: #07070a;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  box-shadow: 0 0 0 1px rgba(255, 46, 151, 0.18);
+  cursor: pointer;
+  transition:
+    width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    height 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    box-shadow 0.35s ease,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bp-solo-dot.is-active {
+  width: 22px;
+  height: 7px;
+  background: var(--bp-pink);
+  border-color: var(--bp-pink-light);
+  box-shadow: 0 0 10px rgba(255, 46, 151, 0.72);
+}
+
+.bp-solo-dot:hover {
+  transform: scale(1.18);
+  border-color: var(--bp-pink-light);
+}
+
+.bp-solo-caption {
+  position: absolute;
+  left: 1.15rem;
+  bottom: 2.35rem;
+  z-index: 5;
+  max-width: min(46%, 420px);
+  display: flex;
+  flex-direction: column;
+  gap: 0.28rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  text-align: left;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.72);
+}
+
+.bp-solo-caption strong {
+  color: var(--bp-text);
+  font-size: clamp(1.05rem, 1.8vw, 1.35rem);
+  line-height: 1.15;
+}
+
+.bp-solo-caption span {
+  color: rgba(255, 245, 250, 0.92);
+  font-size: 0.78rem;
+  line-height: 1.45;
+}
+
+.bp-solo-lightbox-location {
+  max-width: 52%;
+  color: var(--bp-pink-soft);
+  font-size: 0.78rem;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.bp-solo-label {
+  position: absolute;
+  left: 1.15rem;
+  bottom: 1.05rem;
+  z-index: 2;
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  text-align: left;
+}
+
+.bp-solo-label span {
+  font-size: clamp(1.25rem, 3vw, 2rem);
+  font-weight: 800;
+}
+
+.bp-solo-label small {
+  color: var(--bp-pink-soft);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  letter-spacing: 0.08em;
+}
+
+.bp-solo-empty {
+  margin-bottom: 1.15rem;
+  padding: 1rem;
+  border: 1px dashed var(--bp-border-strong);
+  border-radius: 18px;
+  color: var(--bp-muted);
+  text-align: center;
+}
+
 /* Cebu Educ tour & Certifications folders */
 .bp-folder-row {
   margin-top: 1.15rem;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.85rem;
 }
 
@@ -1164,6 +1356,147 @@ body.bp-loading {
   box-shadow: var(--bp-glow);
 }
 
+.bp-tour-folder-btn {
+  position: relative;
+  min-height: 104px;
+  justify-content: flex-start;
+  overflow: hidden;
+  padding: 0;
+  background: var(--bp-surface);
+}
+
+.bp-tour-folder-cover,
+.bp-tour-folder-scrim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.bp-tour-folder-cover {
+  object-fit: cover;
+}
+
+.bp-tour-folder-scrim {
+  background: linear-gradient(
+    90deg,
+    rgba(7, 7, 10, 0.92),
+    rgba(7, 7, 10, 0.42) 70%,
+    rgba(7, 7, 10, 0.18)
+  );
+}
+
+.bp-tour-folder-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 1.1rem;
+  text-align: left;
+}
+
+.bp-tour-folder-btn > .bp-mini-btn {
+  position: relative;
+  z-index: 2;
+  margin-left: auto;
+  margin-right: 1rem;
+}
+
+.bp-cert-folder-btn {
+  position: relative;
+  min-height: 104px;
+  justify-content: flex-start;
+  overflow: hidden;
+  padding: 0;
+  background: var(--bp-surface);
+}
+
+.bp-cert-folder-cover,
+.bp-cert-folder-scrim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.bp-cert-folder-cover {
+  object-fit: cover;
+}
+
+.bp-cert-folder-scrim {
+  background: linear-gradient(
+    90deg,
+    rgba(7, 7, 10, 0.92),
+    rgba(7, 7, 10, 0.42) 70%,
+    rgba(7, 7, 10, 0.18)
+  );
+}
+
+.bp-cert-folder-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 1.1rem;
+  text-align: left;
+}
+
+.bp-cert-folder-btn > .bp-mini-btn {
+  position: relative;
+  z-index: 2;
+  margin-left: auto;
+  margin-right: 1rem;
+}
+
+.bp-moment-folder-btn {
+  position: relative;
+  min-height: 104px;
+  justify-content: flex-start;
+  overflow: hidden;
+  padding: 0;
+  background: var(--bp-surface);
+}
+
+.bp-moment-folder-cover,
+.bp-moment-folder-scrim {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.bp-moment-folder-cover {
+  object-fit: cover;
+}
+
+.bp-moment-folder-scrim {
+  background: linear-gradient(
+    90deg,
+    rgba(7, 7, 10, 0.92),
+    rgba(7, 7, 10, 0.42) 70%,
+    rgba(7, 7, 10, 0.18)
+  );
+}
+
+.bp-moment-folder-body {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 1.1rem;
+  text-align: left;
+}
+
+.bp-moment-folder-btn > .bp-mini-btn {
+  position: relative;
+  z-index: 2;
+  margin-left: auto;
+  margin-right: 1rem;
+}
+
 .bp-tour-box-title {
   display: block;
   font-weight: 800;
@@ -1184,6 +1517,40 @@ body.bp-loading {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
+}
+
+.bp-moments-grid {
+  margin-top: 1.25rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.bp-moment-card {
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--bp-border);
+  border-radius: 18px;
+  background: var(--bp-surface);
+}
+
+.bp-moment-img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.bp-moment-card figcaption {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  padding: 0.7rem 0.85rem;
+  color: var(--bp-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
 }
 
 .bp-company-cover-card {
@@ -1677,6 +2044,98 @@ body.bp-loading {
   box-shadow: 0 0 14px rgba(255, 46, 151, 0.42);
 }
 
+/* Connect Panel (contact section social buttons) */
+.bp-connect-panel {
+  max-width: 540px;
+  margin: 0 auto;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+}
+
+.bp-connect-panel h3 {
+  margin: 0;
+  font-size: 1.55rem;
+  letter-spacing: -0.02em;
+}
+
+.bp-connect-panel p {
+  margin: 0;
+  color: var(--bp-muted);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.bp-connect-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+.bp-connect-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.65rem 1.3rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  border: 1.5px solid transparent;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+  cursor: pointer;
+}
+
+.bp-connect-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+}
+
+/* GitHub – monochrome */
+.bp-connect-github {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: var(--bp-text);
+}
+.bp-connect-github:hover {
+  background: rgba(255, 255, 255, 0.14);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+/* Instagram – gradient */
+.bp-connect-instagram {
+  background: linear-gradient(135deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+  border-color: transparent;
+  color: #fff;
+}
+.bp-connect-instagram:hover {
+  box-shadow: 0 6px 24px rgba(220, 39, 67, 0.45);
+}
+
+/* Facebook – blue */
+.bp-connect-facebook {
+  background: #1877f2;
+  border-color: transparent;
+  color: #fff;
+}
+.bp-connect-facebook:hover {
+  background: #0e68d9;
+  box-shadow: 0 6px 24px rgba(24, 119, 242, 0.45);
+}
+
+/* Gmail – red */
+.bp-connect-gmail {
+  background: #ea4335;
+  border-color: transparent;
+  color: #fff;
+}
+.bp-connect-gmail:hover {
+  background: #d33426;
+  box-shadow: 0 6px 24px rgba(234, 67, 53, 0.45);
+}
+
 /* Contact */
 .bp-contact-grid {
   display: grid;
@@ -1967,7 +2426,7 @@ body.bp-loading {
 @media (prefers-reduced-motion: reduce) {
   .bp-loader-inner,
   .bp-loader-glow,
-  .bp-logo-orbit,
+  .bp-signature-stroke,
   .bp-app.is-loaded {
     animation-duration: 0.01ms;
     animation-iteration-count: 1;
@@ -2062,7 +2521,8 @@ body.bp-loading {
 
 @media (max-width: 720px) {
   .bp-folder-row,
-  .bp-company-grid {
+  .bp-company-grid,
+  .bp-moments-grid {
     grid-template-columns: 1fr;
   }
 }
